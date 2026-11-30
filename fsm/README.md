@@ -68,4 +68,21 @@ module seq_det_10_mealy (
     end
 endmodule
 ```
+## cocotb Testbench (`sandbox/test_seq_det_10_mealy.py`)
 
+* **Clock & Reset Driving:** Starts a periodic clock on `clk` and drives synchronous `rst` assertion and deassertion aligned to rising clock edges.
+* **Sequence & Overlap Checks:** Feeds a serial bit stream (`[1, 1, 0, 1, 0, 0]`) to verify `det` assertions on overlapping `10` occurrences without requiring an extra state.
+* **Timing & Assertions:** Uses cocotb triggers (`Clock`, `RisingEdge`, `Timer`) to settle combinational Mealy outputs after driving `din` and asserts observed `det` values against expected outputs at each step.
+
+## Build & Simulation (`sandbox/Makefile`)
+
+* **Simulator & DUT Configuration:** Configures `SIM ?= verilator`, `TOPLEVEL_LANG ?= verilog`, `VERILOG_SOURCES += $(PWD)/seq_det_10_mealy.v`, and `TOPLEVEL = seq_det_10_mealy`.
+* **Test & Trace Flags:** Sets `MODULE = test_seq_det_10_mealy`, enables `--trace --trace-structs` via `EXTRA_ARGS`, and runs the simulation flow via `make`.
+* **Artifact Cleanup:** Uses `make clean` to clear generated simulation build artifacts (`sim_build/`, `dump.vcd`, `results.xml`) between runs.
+
+## Waveform Inspection (`GTKWave`)
+
+* **Opening the Dump:** Launches `gtkwave dump.vcd &` from `sandbox/` after `make` completes to inspect cycle-by-cycle transitions.
+* **Signal Setup & Timing Check:** Adds `clk`, `rst`, `din`, `state`, `next_state`, and `det` from `seq_det_10_mealy` to the wave viewer, zooming to fit to verify `det` pulses when `din` transitions from `1` to `0` out of state `S1`.
+
+![GTKWave Mealy Sequence Detector Waveform](docs/fsm_melay.png)
